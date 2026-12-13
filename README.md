@@ -4,6 +4,7 @@
 ![License](https://img.shields.io/github/license/Cymrakk/mpsa)
 ![Repo Size](https://img.shields.io/github/repo-size/Cymrakk/mpsa?style=flat-square)
 [![Website](https://img.shields.io/badge/Website-visit-blue)](https://ВАШ_АДРЕС_САЙТА)
+![Release](https://img.shields.io/github/v/release/Cymrakk/mpsa?style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Cymrakk/mpsa)
 ![Forks](https://img.shields.io/github/forks/Cymrakk/mpsa)
 
