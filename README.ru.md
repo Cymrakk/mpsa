@@ -9,3 +9,5 @@
 ![Forks](https://img.shields.io/github/forks/Cymrakk/mpsa)
 
 [Английский](README.md) | [Русский](README.ru.md)
+
+MP:SA — Открытая мультиплеерная платформа для GTA:SA (клиент и сервер), созданная на исходном коде SA-MP 0.2X.
