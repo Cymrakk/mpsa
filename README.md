@@ -10,4 +10,6 @@
 
 [English](README.md) | [Russian](README.ru.md)
 
+[![Download](https://img.shields.io/badge/Download-Latest_Release-blue?style=flat-square)](https://github.com/Cymrakk/mpsa/releases/latest)
+
 MP:SA — Open-source GTA:SA multiplayer platform (client &amp; server) built on SA-MP 0.2X sources.
