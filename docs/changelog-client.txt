@@ -1,0 +1,10 @@
+Update 12.12.2026:
+  - Integrated and adapted Dear ImGui v1.89.9 (DirectX 9) for VS 2008.
+  - Added CP1251 -> UTF-8 string converter for Cyrillic support.
+  - Created modular HUD rendering architecture (CImGuiRender).
+
+Update 13.12.2026:
+  - Added CMouse module with custom cursor rendering (mouse.png) and game input/camera locking.
+  - Added client-side ImGui Dialogs system (CDialogs) with {RRGGBB} color parsing and tab alignment.
+  - Implemented MSGBOX, INPUT, PASSWORD (with RU/EN layout badge) and LIST dialog styles.
+  - Updated HelpDialog (F1) to use the new ImGui MSGBOX window without hiding the HUD.

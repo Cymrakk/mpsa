@@ -1,0 +1,3 @@
+// MP:SA Source Code
+// Made by MP:SA Team
+// Based on SA-MP 0.2X Source Code

@@ -1,4 +1,9 @@
 Debug/
 Release/
+src-sad/
+info.txt/
 *.bat
 *.user
+*.ncb
+
+*.suo
