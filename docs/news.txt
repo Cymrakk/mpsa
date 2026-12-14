@@ -1,0 +1,5 @@
+Posted on 14.12.2026 by Cymrakk
+The first release <strong>MP:SA 0.1-build.1</strong> is out now! You can download the client installer and server binaries on the <a href="downloads.html">Downloads</a> page or from GitHub Releases.
+---
+Posted on 13.12.2026 by Cymrakk
+The project repository is now open on GitHub under the MIT license. The client and server source code is adapted for fast and clean building in <strong>Visual Studio 2008</strong>. Stay tuned for updates in the Releases section!

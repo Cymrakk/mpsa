@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP:SA — GTA:SA Multiplayer Modification</title>
+	<meta name="description" content="MP:SA is an open-source multiplayer modification (client and server) for GTA: San Andreas based on SA-MP 0.2X sources.">
+	<meta name="keywords" content="MP:SA, MPSA, GTA San Andreas, GTA SA, multiplayer, SA-MP, SAMP, SA-MP 0.2X, open-source, mod, client, server, Cymrakk">
+	<meta name="author" content="Cymrakk">
+	<meta name="robots" content="index, follow">
+
+	<!-- Open Graph (красивая карточка при отправке ссылки в Telegram, Discord, VK) -->
+	<meta property="og:title" content="MP:SA — GTA:SA Multiplayer Modification">
+	<meta property="og:description" content="Open-source multiplayer platform for Grand Theft Auto: San Andreas built on SA-MP 0.2X.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://Cymrakk.github.io/mpsa/">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrapper">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-top">
+            <div class="logo">
+                <h1>MP:<span>SA</span></h1>
+                <p>Open-Source Multiplayer Modification for Grand Theft Auto: San Andreas</p>
+            </div>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">Light Theme</button>
+        </div>
+        <nav class="navbar">
+            <a href="index.html">Main</a>
+            <a href="downloads.html">Downloads</a>
+            <a href="#support">Support Project</a>
+            <a href="mailto:mpsa.team@gmail.com">Contact Authors</a>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="content-area">
+        <!-- Left Column -->
+        <main class="main-column">
+            <section class="box" id="main">
+                <h2 class="box-title">Welcome to MP:SA Project</h2>
+                <div class="box-body">
+                    <p><strong>MP:SA</strong> is an open-source multiplayer platform (client and server) for <strong>GTA: San Andreas</strong>, built on the SA-MP 0.2X source code.</p>
+                    <p>The goal of the project is to provide developers and server owners with a lightweight, clean, and fully open core without proprietary restrictions, featuring modern UI support (Dear ImGui) and compatibility with classic scripts.</p>
+                </div>
+            </section>
+
+            <section class="box">
+                <h2 class="box-title">Project News & Devlog</h2>
+                <div class="box-body" id="news-container">
+                    <div class="news-item">
+                        <div class="news-meta">Posted on 14.12.2026 by Cymrakk</div>
+                        <p>The first release <strong>MP:SA 0.1-build.1</strong> is out now! You can download the client installer and server binaries on the <a href="downloads.html">Downloads</a> page or from GitHub Releases.</p>
+                    </div>
+                    <div class="news-item">
+                        <div class="news-meta">Posted on 13.12.2026 by Cymrakk</div>
+                        <p>The project repository is now open on GitHub under the MIT license. The client and server source code is adapted for fast and clean building in <strong>Visual Studio 2008</strong>. Stay tuned for updates in the Releases section!</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Right Column (Sidebar) -->
+        <aside class="sidebar">
+            <section class="box">
+                <h2 class="box-title">Download</h2>
+                <div class="box-body center">
+                    <a href="https://github.com/Cymrakk/mpsa/releases/latest/download/mpsa-client-setup.exe" class="download-btn">DOWNLOAD MP:SA</a>
+                    <div class="dl-sub">Client installer</div>
+                </div>
+            </section>
+
+            <section class="box">
+                <h2 class="box-title">Links</h2>
+                <div class="box-body">
+                    <ul class="links-list">
+                        <li><a href="https://github.com/Cymrakk/mpsa" target="_blank">&raquo; GitHub Repository</a></li>
+                        <li><a href="https://github.com/Cymrakk/mpsa/issues/new/choose" target="_blank">&raquo; Report a Bug</a></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="box">
+                <h2 class="box-title">Guides</h2>
+                <div class="box-body">
+                    <ul class="links-list">
+                        <li><span class="soon-item">&raquo; Wiki of MP:SA (soon)</span></li>
+                        <li><a href="https://github.com" target="_blank">&raquo; Guides for Server Creators</a></li>
+                        <li><a href="https://github.com" target="_blank">&raquo; Guides for Players</a></li>
+                        <li><a href="https://github.com" target="_blank">&raquo; Guides for Fork & Mod Creators</a></li>
+                    </ul>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>MP:SA Multiplayer Modification &copy; 2026 Cymrakk. Grand Theft Auto and San Andreas are trademarks of Take-Two Interactive.</p>
+    </footer>
+</div>
+
+<script src="theme.js"></script>
+<script>
+    fetch('news.txt?v=' + Date.now())
+        .then(response => {
+            if (!response.ok) throw new Error('Network error');
+            return response.text();
+        })
+        .then(text => {
+            const container = document.getElementById('news-container');
+            const items = text.trim().split(/\r?\n---\r?\n/);
+            if (items.length > 0 && items[0].trim() !== '') {
+                container.innerHTML = items.map(item => {
+                    const lines = item.trim().split(/\r?\n/);
+                    const meta = lines[0];
+                    const body = lines.slice(1).join('<br>');
+                    return `
+                        <div class="news-item">
+                            <div class="news-meta">${meta}</div>
+                            <p>${body}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        })
+        .catch(() => {
+            // Если открыто локально без сервера (file://), остаётся текст по умолчанию
+        });
+</script>
+</body>
+</html>
