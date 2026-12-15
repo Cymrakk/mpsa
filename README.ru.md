@@ -8,7 +8,7 @@
 ![Stars](https://img.shields.io/github/stars/Cymrakk/mpsa)
 ![Forks](https://img.shields.io/github/forks/Cymrakk/mpsa)
 
-[Английский](README.md) | [Русский](README.ru.md)
+[Английский](README.md) | [Русский](README.ru.md) | [MP:SA Форум — Обсуждения](https://github.com/Cymrakk/mpsa/discussions)
 
 [![Download](https://img.shields.io/badge/Download-Latest_Release-blue?style=flat-square)](https://github.com/Cymrakk/mpsa/releases/latest)
 
