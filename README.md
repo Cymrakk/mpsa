@@ -4,7 +4,8 @@
 ![License](https://img.shields.io/github/license/Cymrakk/mpsa)
 ![Repo Size](https://img.shields.io/github/repo-size/Cymrakk/mpsa?style=flat-square)
 [![Website](https://img.shields.io/badge/Website-visit-blue)](https://Cymrakk.github.io/mpsa/)
-![Release](https://img.shields.io/github/v/release/Cymrakk/mpsa?style=flat-square)
+![Latest Release](https://img.shields.io/github/v/release/Cymrakk/mpsa?style=flat-square&label=latest)
+![Latest Pre-release](https://img.shields.io/github/v/release/Cymrakk/mpsa?style=flat-square&include_prereleases&label=pre-release)
 ![Stars](https://img.shields.io/github/stars/Cymrakk/mpsa)
 ![Forks](https://img.shields.io/github/forks/Cymrakk/mpsa)
 
