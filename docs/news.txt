@@ -1,3 +1,10 @@
+Posted on 16.12.2026 by Cymrakk
+The new version <strong>MP:SA 0.1-RC</strong> is out now! You can download it directly:
+<a href="https://github.com/Cymrakk/mpsa/releases/download/v0.1-RC/ИМЯ_ФАЙЛА.exe">Installer (.exe)</a> · 
+<a href="https://github.com/Cymrakk/mpsa/releases/download/v0.1-RC/ИМЯ_ФАЙЛА.zip">Portable (.zip)</a>
+
+Or visit the <a href="https://github.com/Cymrakk/mpsa/releases">GitHub Releases</a> page for all downloads. Please take part in testing and share any bugs or ideas in <a href="https://github.com/Cymrakk/mpsa/issues">Issues</a> or <a href="https://github.com/Cymrakk/mpsa/discussions">Discussions</a>.
+---
 Posted on 14.12.2026 by Cymrakk
 The first release <strong>MP:SA 0.1-build.1</strong> is out now! You can download the client installer and server binaries on the <a href="downloads.html">Downloads</a> page or from GitHub Releases.
 ---
