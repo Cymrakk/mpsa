@@ -56,9 +56,10 @@
 // ------------
 // VERSION INFO
 // ------------
-
-#define SAMP_VERSION "0.1"
+#define SAMP_VERSION "0.1-RC"
 #define NETGAME_VERSION 8866
+#define GITHUB_LINK "https://github.com/Cymrakk/mpsa"
+#define SITE_LINK "https://Cymrakk.github.io/mpsa/"
 
 // ------------
 // OS SPECIFICS

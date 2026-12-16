@@ -1,11 +1,11 @@
 #include "dialogmsgbox.h"
 #include "../dialogs.h"
-#include <imgui.h>
 #include <windows.h>
 #include <cstdio>
 #include <cstdlib>
 
 extern std::string CP1251ToUTF8(const char* str);
+
 std::string CDialogMsgBox::ReplaceTabs(std::string str)
 {
 	size_t pos = 0;
@@ -19,36 +19,10 @@ std::string CDialogMsgBox::ReplaceTabs(std::string str)
 	}
 	return str;
 }
-std::string CDialogMsgBox::StripColors(const std::string& str)
+
+std::vector<ParsedLine> CDialogMsgBox::ParseTextToLines(const std::string& text, bool skipEmptyLines)
 {
-	std::string res;
-	res.reserve(str.size());
-	for (size_t i = 0; i < str.size(); ++i)
-	{
-		if (str[i] == '{' && i + 7 < str.size() && str[i + 7] == '}')
-		{
-			bool isHex = true;
-			for (int j = 1; j <= 6; ++j)
-			{
-				char c = str[i + j];
-				if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
-				{
-					isHex = false;
-					break;
-				}
-			}
-			if (isHex)
-			{
-				i += 7;
-				continue;
-			}
-		}
-		res += str[i];
-	}
-	return res;
-}
-void CDialogMsgBox::RenderColoredText(const std::string& text)
-{
+	std::vector<ParsedLine> result;
 	ImVec4 currentColor = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
 
 	size_t start = 0;
@@ -61,14 +35,19 @@ void CDialogMsgBox::RenderColoredText(const std::string& text)
 
 		if (line.empty())
 		{
-			ImGui::TextUnformatted(" ");
+			if (!skipEmptyLines)
+			{
+				ParsedLine emptyLine;
+				result.push_back(emptyLine);
+			}
 		}
 		else
 		{
 			line = ReplaceTabs(line);
-			size_t pos = 0;
-			bool firstSegment = true;
+			ParsedLine parsedLine;
+			std::string cleanRaw;
 
+			size_t pos = 0;
 			while (pos < line.size())
 			{
 				size_t tagPos = line.find('{', pos);
@@ -106,11 +85,11 @@ void CDialogMsgBox::RenderColoredText(const std::string& text)
 
 				if (!segment.empty())
 				{
-					if (!firstSegment)
-						ImGui::SameLine(0.0f, 0.0f);
-
-					ImGui::TextColored(currentColor, "%s", CP1251ToUTF8(segment.c_str()).c_str());
-					firstSegment = false;
+					ColoredSegment seg;
+					seg.utf8Text = CP1251ToUTF8(segment.c_str());
+					seg.color = currentColor;
+					parsedLine.segments.push_back(seg);
+					cleanRaw += segment;
 				}
 
 				if (validTag)
@@ -123,23 +102,45 @@ void CDialogMsgBox::RenderColoredText(const std::string& text)
 					break;
 				}
 			}
+
+			parsedLine.cleanUtf8 = CP1251ToUTF8(cleanRaw.c_str());
+			result.push_back(parsedLine);
 		}
 
 		if (end == std::string::npos)
 			break;
 		start = end + 1;
 	}
+
+	return result;
 }
-bool CDialogMsgBox::RenderCustomButton(const char* id, const std::string& text)
+
+void CDialogMsgBox::RenderParsedLine(const ParsedLine& line)
 {
+	if (line.segments.empty())
+	{
+		ImGui::TextUnformatted(" ");
+		return;
+	}
+
+	for (size_t i = 0; i < line.segments.size(); ++i)
+	{
+		if (i > 0)
+			ImGui::SameLine(0.0f, 0.0f);
+
+		ImGui::TextColored(line.segments[i].color, "%s", line.segments[i].utf8Text.c_str());
+	}
+}
+
+bool CDialogMsgBox::RenderCustomButton(const char* id, const ParsedLine& btnLine)
+{
+	ImVec2 pos = ImGui::GetCursorPos();
 	ImVec2 cursor = ImGui::GetCursorScreenPos();
-	std::string cleanText = StripColors(text);
-	ImVec2 textSize = ImGui::CalcTextSize(CP1251ToUTF8(cleanText.c_str()).c_str());
+	ImVec2 textSize = ImGui::CalcTextSize(btnLine.cleanUtf8.c_str());
 
 	float btnWidth = textSize.x + 24.0f;
 	float btnHeight = ImGui::GetFontSize() + 8.0f;
 
-	ImVec2 pos = ImGui::GetCursorPos();
 	bool clicked = ImGui::InvisibleButton(id, ImVec2(btnWidth, btnHeight));
 
 	ImVec2 rectMax(cursor.x + btnWidth, cursor.y + btnHeight);
@@ -157,41 +158,31 @@ bool CDialogMsgBox::RenderCustomButton(const char* id, const std::string& text)
 	drawList->AddRect(cursor, rectMax, IM_COL32(255, 255, 255, 200), 2.0f, 0, 1.0f);
 
 	ImGui::SetCursorPos(ImVec2(pos.x + (btnWidth - textSize.x) * 0.5f, pos.y + 4.0f));
-	RenderColoredText(text);
-
+	RenderParsedLine(btnLine);
 	ImGui::SetCursorPos(ImVec2(pos.x + btnWidth, pos.y));
+	ImGui::Dummy(ImVec2(0.0f, btnHeight));
 
 	return clicked;
 }
+
 
 void CDialogMsgBox::CalculateSize(DialogInfo& info)
 {
 	ImGuiStyle& style = ImGui::GetStyle();
 	float fontSize = ImGui::GetFontSize();
 
-	std::string cleanTitle = StripColors(info.sCaption);
-	float maxW = ImGui::CalcTextSize(CP1251ToUTF8(cleanTitle.c_str()).c_str()).x + 20.0f;
+	float maxW = ImGui::CalcTextSize(info.cachedCaption.cleanUtf8.c_str()).x + 20.0f;
 	float maxH = fontSize + 13.0f;
 
-	std::string cleanText = ReplaceTabs(StripColors(info.sText));
-	size_t start = 0;
-	while (start <= cleanText.size())
+	for (size_t i = 0; i < info.cachedLines.size(); ++i)
 	{
-		size_t end = cleanText.find('\n', start);
-		std::string line = (end == std::string::npos) ? cleanText.substr(start) : cleanText.substr(start, end - start);
-		if (!line.empty() && line[line.size() - 1] == '\r')
-			line.erase(line.size() - 1);
-
-		float lineW = ImGui::CalcTextSize(CP1251ToUTF8(line.c_str()).c_str()).x;
+		float lineW = ImGui::CalcTextSize(info.cachedLines[i].cleanUtf8.c_str()).x;
 		if (lineW > maxW)
 			maxW = lineW;
 
 		maxH += fontSize + style.ItemSpacing.y + 1.0f;
-
-		if (end == std::string::npos)
-			break;
-		start = end + 1;
 	}
+
 	maxH += style.ItemSpacing.y + fontSize + 24.0f;
 	maxW += 24.0f;
 
@@ -243,45 +234,33 @@ void CDialogMsgBox::Render(DialogInfo& info)
 	drawList->AddLine(ImVec2(headerPos.x, headerPos.y + headerHeight), ImVec2(headerPos.x + sw, headerPos.y + headerHeight), IM_COL32(255, 255, 255, 60), 1.0f);
 
 	ImGui::SetCursorPos(ImVec2(8.0f, 4.0f));
-	RenderColoredText(info.sCaption);
+	RenderParsedLine(info.cachedCaption);
 
 	ImGui::SetCursorPos(ImVec2(10.0f, headerHeight + 8.0f));
 	float childHeight = sh - headerHeight - (fontSize + 26.0f);
 	if (childHeight < 30.0f) childHeight = 30.0f;
 
 	ImGui::BeginChild("##MsgBoxBody", ImVec2(sw - 20.0f, childHeight), false);
-	RenderColoredText(info.sText);
+	for (size_t i = 0; i < info.cachedLines.size(); ++i)
+	{
+		RenderParsedLine(info.cachedLines[i]);
+	}
 	ImGui::EndChild();
 
 	float totalBtnW = 0.0f;
-	float btn1W = 0.0f;
-	float btn2W = 0.0f;
-
 	if (!info.sButton1.empty())
-	{
-		std::string b1Clean = StripColors(info.sButton1);
-		btn1W = ImGui::CalcTextSize(CP1251ToUTF8(b1Clean.c_str()).c_str()).x + 24.0f;
-		totalBtnW += btn1W;
-	}
+		totalBtnW += ImGui::CalcTextSize(info.cachedBtn1.cleanUtf8.c_str()).x + 24.0f;
 	if (!info.sButton2.empty())
-	{
-		std::string b2Clean = StripColors(info.sButton2);
-		btn2W = ImGui::CalcTextSize(CP1251ToUTF8(b2Clean.c_str()).c_str()).x + 24.0f;
-		totalBtnW += btn2W;
-	}
+		totalBtnW += ImGui::CalcTextSize(info.cachedBtn2.cleanUtf8.c_str()).x + 24.0f;
 	if (!info.sButton1.empty() && !info.sButton2.empty())
-	{
 		totalBtnW += 10.0f;
-	}
 
 	ImGui::SetCursorPos(ImVec2((sw - totalBtnW) * 0.5f, sh - (fontSize + 16.0f)));
 
 	if (!info.sButton1.empty())
 	{
-		if (RenderCustomButton("##btn1", info.sButton1))
-		{
+		if (RenderCustomButton("##btn1", info.cachedBtn1))
 			CDialogs::Close(1);
-		}
 	}
 
 	if (!info.sButton2.empty())
@@ -289,10 +268,8 @@ void CDialogMsgBox::Render(DialogInfo& info)
 		if (!info.sButton1.empty())
 			ImGui::SameLine(0.0f, 10.0f);
 
-		if (RenderCustomButton("##btn2", info.sButton2))
-		{
-			CDialogs::Close(0);	
-		}
+		if (RenderCustomButton("##btn2", info.cachedBtn2))
+			CDialogs::Close(0);
 	}
 
 	ImGui::End();
@@ -300,3 +277,4 @@ void CDialogMsgBox::Render(DialogInfo& info)
 	ImGui::PopStyleColor(2);
 	ImGui::PopStyleVar(3);
 }
+

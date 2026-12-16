@@ -13,6 +13,108 @@
 */
 
 #include "main.h"
+bool LoadJsonConfig(const char* filename)
+{
+	FILE* f = fopen(filename, "rb");
+	if (!f) return false;
+
+	fseek(f, 0, SEEK_END);
+	long fsize = ftell(f);
+	fseek(f, 0, SEEK_SET);
+
+	if (fsize <= 0)
+	{
+		fclose(f);
+		return false;
+	}
+
+	char* data = (char*)malloc(fsize + 1);
+	fread(data, 1, fsize, f);
+	data[fsize] = '\0';
+	fclose(f);
+
+	const char* p = data;
+	while (*p)
+	{
+		while (*p && *p != '"') p++;
+		if (!*p) break;
+		p++;
+
+		char key[128] = {0};
+		int k = 0;
+		while (*p && *p != '"' && k < 127)
+		{
+			key[k++] = *p++;
+		}
+		if (*p == '"') p++;
+
+		while (*p && *p != ':') p++;
+		if (!*p) break;
+		p++;
+
+		while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+
+		char val[1024] = {0};
+		int v = 0;
+
+		if (*p == '"') 
+		{
+			p++;
+			while (*p && *p != '"' && v < 1023)
+			{
+				if (*p == '\\' && *(p + 1) == '"') p++;
+				val[v++] = *p++;
+			}
+			if (*p == '"') p++;
+		}
+		else if (*p == '[') 
+		{
+			p++;
+			bool first = true;
+			while (*p && *p != ']')
+			{
+				if (*p == '"')
+				{
+					p++;
+					if (!first && v < 1022) val[v++] = ' ';
+					first = false;
+					while (*p && *p != '"' && v < 1023)
+					{
+						val[v++] = *p++;
+					}
+					if (*p == '"') p++;
+				}
+				else
+				{
+					p++;
+				}
+			}
+			if (*p == ']') p++;
+		}
+		else
+		{
+			char raw[64] = {0};
+			int r = 0;
+			while (*p && *p != ',' && *p != '}' && *p != ' ' && *p != '\r' && *p != '\n' && *p != '\t' && r < 63)
+			{
+				raw[r++] = *p++;
+			}
+			if (stricmp(raw, "true") == 0) strcpy(val, "1");
+			else if (stricmp(raw, "false") == 0) strcpy(val, "0");
+			else strncpy(val, raw, 1023);
+		}
+
+		if (strlen(key) > 0 && pConsole->FindVariable(key))
+		{
+			char cmdLine[1200];
+			sprintf(cmdLine, "%s %s", key, val);
+			pConsole->Execute(cmdLine);
+		}
+	}
+
+	free(data);
+	return true;
+}
 
 extern bool	bQuitApp;
 
@@ -39,59 +141,73 @@ void con_exec()
 	char* arg = strtok(NULL, " ");
 	if (arg)
 	{
-		char tmp[256];
+		char jsonFile[256];
+		sprintf(jsonFile, "%s.json", arg);
+
+		if (LoadJsonConfig(jsonFile))
+		{
+			logprintf(" \tSettings load! (%s)\n", jsonFile);
+			return;
+		}
+
+		char cfgFile[256];
+		char line[1024];
 		char tmpvarname[128];
-		sprintf(tmp, "%s.cfg", arg);
-		FILE* f = fopen(tmp, "r");
+		sprintf(cfgFile, "%s.cfg", arg);
+		FILE* f = fopen(cfgFile, "r");
 		if (!f)
 		{
-			logprintf("Unable to exec file '%s'.", tmp);
+			logprintf("Unable to exec file '%s' or '%s'.", jsonFile, cfgFile);
 		} else {
-			while (fgets(tmp, 1024, f))
+			while (fgets(line, sizeof(line), f))
 			{
-				int len = strlen(tmp);
-				if (len > 0 && tmp[len-1] == '\n')
-					tmp[strlen(tmp)-1] = 0;
-				len = strlen(tmp);
-				if (len > 0 && tmp[len-1] == '\r')
-					tmp[strlen(tmp)-1] = 0;
-				if (tmp[0] == 0)
+				int len = strlen(line);
+				if (len > 0 && line[len-1] == '\n')
+					line[strlen(line)-1] = 0;
+				len = strlen(line);
+				if (len > 0 && line[len-1] == '\r')
+					line[strlen(line)-1] = 0;
+				if (line[0] == 0)
 					continue;
 				// If the line has a comment, finish it there.
-				for (size_t i=0; i<strlen(tmp)-1; i++)
+				for (size_t i=0; i<strlen(line)-1; i++)
 				{
-					if (((tmp[i] == '/') && (tmp[i+1] == '/')) || tmp[i] == '#')
+					if (((line[i] == '/') && (line[i+1] == '/')) || line[i] == '#')
 					{
-						tmp[i] = 0;
+						line[i] = 0;
 						break;
 					}
 				}
-				if (strlen(tmp) > 2)
+				if (strlen(line) > 2)
 				{
-					if ((tmp[0] != '/') && (tmp[1] != '/'))
-						for(int i = 0; tmp[i] != '\0'; i++)
+					memset(tmpvarname, 0, sizeof(tmpvarname));
+					if ((line[0] != '/') && (line[1] != '/'))
+					{
+						for(int i = 0; line[i] != '\0' && i < 127; i++)
 						{
-							if (tmp[i] == ' ')
+							if (line[i] == ' ')
 							{
 								tmpvarname[i] = '\0';
 								break;
 							}
-
-							tmpvarname[i] = tmp[i];
+							tmpvarname[i] = line[i];
 						}
 						if (pConsole->FindVariable(tmpvarname))
 						{
-							pConsole->Execute(tmp);
+							pConsole->Execute(line);
 						}
+					}
 				}
 			}
 			fclose(f);
+			logprintf(" \tSettings load! (%s)\n", cfgFile);
 		}
 	} else {
 		logprintf("Usage:");
 		logprintf("  exec <filename>");
 	}
 }
+
 
 void con_kick()
 {

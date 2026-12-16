@@ -1,3 +1,4 @@
+
 /*
 
 	SA:MP Multiplayer Modification
@@ -861,4 +862,25 @@ int CGameMode::OnPlayerUpdate(cell playerid)
 	return (int)ret;
 }
 
+//----------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------
+// какашка диалоги (меня заставили их делать не по своей воле)
+int CGameMode::OnDialogResponse(cell playerid, cell dialogid, cell response, cell listitem, char* szInputText)
+{
+    int idx;
+    cell ret = 0;
+    if (!amx_FindPublic(&m_amx, "OnDialogResponse", &idx))
+    {
+        cell amx_addr;
+        amx_PushString(&m_amx, &amx_addr, NULL, szInputText, 0, 0);
+        amx_Push(&m_amx, listitem);
+        amx_Push(&m_amx, response);
+        amx_Push(&m_amx, dialogid);
+        amx_Push(&m_amx, playerid);
+        amx_Exec(&m_amx, &ret, idx);
+        amx_Release(&m_amx, amx_addr);
+    }
+    return (int)ret;
+}
 //----------------------------------------------------------------------------------

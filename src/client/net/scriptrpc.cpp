@@ -12,6 +12,7 @@
 */
 
 #include "../main.h"
+#include "../gui/hud/dialogs.h"
 
 using namespace RakNet;
 extern CNetGame*	pNetGame;
@@ -1598,6 +1599,55 @@ void ScrEnableStuntBonus(RPCParameters *rpcParams)
 	pGame->EnableStuntBonus(bStuntBonusEnabled);
 }
 
+void ScrShowDialog(RPCParameters *rpcParams)
+{
+	PCHAR Data = reinterpret_cast<PCHAR>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+
+	WORD wDialogID;
+	bsData.Read(wDialogID);
+
+	if (wDialogID == 65535) // close
+	{
+		CDialogs::Hide();
+		return;
+	}
+
+	BYTE byteStyle;
+	BYTE byteCaptionLen, byteButton1Len, byteButton2Len;
+	WORD wInfoLen;
+
+	bsData.Read(byteStyle);
+
+	bsData.Read(byteCaptionLen);
+	char szCaption[256];
+	memset(szCaption, 0, sizeof(szCaption));
+	if (byteCaptionLen > 0)
+		bsData.Read(szCaption, byteCaptionLen);
+
+	bsData.Read(byteButton1Len);
+	char szButton1[256];
+	memset(szButton1, 0, sizeof(szButton1));
+	if (byteButton1Len > 0)
+		bsData.Read(szButton1, byteButton1Len);
+
+	bsData.Read(byteButton2Len);
+	char szButton2[256];
+	memset(szButton2, 0, sizeof(szButton2));
+	if (byteButton2Len > 0)
+		bsData.Read(szButton2, byteButton2Len);
+
+	bsData.Read(wInfoLen);
+	char* szInfo = new char[wInfoLen + 1];
+	memset(szInfo, 0, wInfoLen + 1);
+	if (wInfoLen > 0)
+		bsData.Read(szInfo, wInfoLen);
+
+	CDialogs::ShowServer((int)wDialogID, (int)byteStyle, szCaption, szInfo, szButton1, szButton2);
+	delete[] szInfo;
+}
 //----------------------------------------------------
 
 void RegisterScriptRPCs(RakClientInterface* pRakClient)
@@ -1673,6 +1723,7 @@ void RegisterScriptRPCs(RakClientInterface* pRakClient)
 	REGISTER_STATIC_RPC(pRakClient, ScrClearAnimations);
 	REGISTER_STATIC_RPC(pRakClient, ScrSetSpecialAction);
 	REGISTER_STATIC_RPC(pRakClient, ScrEnableStuntBonus);
+	REGISTER_STATIC_RPC(pRakClient, ScrShowDialog);
 }
 
 //----------------------------------------------------
@@ -1749,6 +1800,7 @@ void UnRegisterScriptRPCs(RakClientInterface* pRakClient)
 	UNREGISTER_STATIC_RPC(pRakClient, ScrClearAnimations);
 	UNREGISTER_STATIC_RPC(pRakClient, ScrSetSpecialAction);
 	UNREGISTER_STATIC_RPC(pRakClient, ScrEnableStuntBonus);
+	UNREGISTER_STATIC_RPC(pRakClient, ScrShowDialog);
 }
 
 //----------------------------------------------------

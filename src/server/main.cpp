@@ -138,11 +138,8 @@ void LoadLogFile()
 	pLogFile = fopen("server_log.txt", "a");
 	if (pLogFile)
 	{
-		logprintf("");
-		logprintf("----------");
 		if (reload) logprintf("Reloaded log file: \"server_log.txt\".");
 		else logprintf("Loaded log file: \"server_log.txt\".");
-		logprintf("----------");
 	} else {
 		logprintf("Failed to load log file: \"server_log.txt\".");
 	}
@@ -250,9 +247,19 @@ int main (int argc, char** argv)
 
 	// Write welcome message.
 	logprintf("");
-	logprintf("MP:SA Dedicated Server");
-	logprintf("----------------------");
-	logprintf("v" SAMP_VERSION ", (C)2026 Cymrakk\n");
+	logprintf("  __  __ ____  ____    _    ");
+	logprintf(" |  \\/  |  _ \\/ ___|  / \\   ");
+	logprintf(" | |\\/| | |_) \\___ \\ / _ \\  ");
+	logprintf(" | |  | |  __/ ___) / ___ \\ ");
+	logprintf(" |_|  |_|_|   |____/_/   \\_\\");
+	logprintf("                            ");
+	logprintf(" MP:SA Dedicated Server " SAMP_VERSION "  | ");
+	logprintf(" <C> Cymrakk and MP:SA Team\t     |");
+	//logprintf(" GitHub: " GITHUB_LINK " | Site: " SITE_LINK"");
+	logprintf(" Site: " SITE_LINK"");
+	logprintf(" -------------------------------------");
+	logprintf("");
+
 
 #ifdef _DEBUG
 	logprintf("Debug Build Info:\n   NET_VERSION=%d\n   BUILD_DATE=%s\n   BUILD_TIME=%s\n",
@@ -331,13 +338,9 @@ int main (int argc, char** argv)
 	}
 	
 	// Exec the server config!
+	logprintf(" Load server.json/server.cfg...");
+	logprintf(" --------------------------------- ");
 	pConsole->Execute("exec server");
-
-	if ( !strcmp( pConsole->GetStringVariable("rcon_password"), "changeme" ) )
-	{
-		logprintf("Error: Your password must be changed from the default password, please change it.");
-		return 0;
-	}
 
 	// Change some var flags to read-only (can only be accessed from server.cfg).
 	pConsole->ModifyVariableFlags("maxplayers", CON_VARFLAG_READONLY);

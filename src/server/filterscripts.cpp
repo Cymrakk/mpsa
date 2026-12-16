@@ -1100,3 +1100,29 @@ int CFilterScripts::OnPlayerUpdate(cell playerid)
 }
 
 //----------------------------------------------------------------------------------
+
+int CFilterScripts::OnDialogResponse(cell playerid, cell dialogid, cell response, cell listitem, char* szInputText)
+{
+    int idx;
+    cell ret = 0;
+    for (int i = 0; i < MAX_FILTER_SCRIPTS; i++)
+    {
+        if (m_pFilterScripts[i])
+        {
+            if (!amx_FindPublic(m_pFilterScripts[i], "OnDialogResponse", &idx))
+            {
+                cell amx_addr;
+                amx_PushString(m_pFilterScripts[i], &amx_addr, NULL, szInputText, 0, 0);
+                amx_Push(m_pFilterScripts[i], listitem);
+                amx_Push(m_pFilterScripts[i], response);
+                amx_Push(m_pFilterScripts[i], dialogid);
+                amx_Push(m_pFilterScripts[i], playerid);
+                amx_Exec(m_pFilterScripts[i], &ret, idx);
+                amx_Release(m_pFilterScripts[i], amx_addr);
+                if (ret) return 1; // Если FS вернул 1 — останавливаем передачу в GM
+            }
+        }
+    }
+    return (int)ret;
+}
+// "очень люблю диалоги" (нет)

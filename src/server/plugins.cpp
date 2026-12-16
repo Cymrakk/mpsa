@@ -363,7 +363,6 @@ BOOL CPlugins::LoadSinglePlugin(char *szPluginPath)
 }
 
 //---------------------------------------
-
 void CPlugins::LoadPlugins(char *szSearchPath)
 {
 	char szPath[MAX_PATH];
@@ -379,39 +378,32 @@ void CPlugins::LoadPlugins(char *szSearchPath)
 		strcat(szPath, "\\");
 #endif
 
-	logprintf("");
-	logprintf("Server Plugins");
-	logprintf("--------------");
-	int iPluginCount = 0;
+	logprintf(" Load Server Plugins...");
+	logprintf(" -------------------------");
 	char* szFilename = strtok(pConsole->GetStringVariable("plugins"), " ");
 	while (szFilename)
 	{
-		logprintf(" Loading plugin: %s", szFilename);
-
 		strcpy(szFullPath, szPath);
 		strcat(szFullPath, szFilename);
 
-		if (LoadSinglePlugin(szFullPath))
-		{
-            logprintf("  Loaded.");
-		} 
-		else 
+		if (!LoadSinglePlugin(szFullPath))
 		{
 #ifdef LINUX
 			szDlerror = PLUGIN_GETERROR();
 			if (szDlerror) 
-				logprintf("  Failed (%s)", szDlerror);
+				logprintf("  Failed to load plugin %s (%s)", szFilename, szDlerror);
 			else 
-				logprintf("  Failed.");
+				logprintf("  Failed to load plugin %s.", szFilename);
 #else
-			logprintf("  Failed.");
+			logprintf("  Failed to load plugin %s.", szFilename);
 #endif
 		}
 
 		szFilename = strtok(NULL, " ");
 	}
-	logprintf(" Loaded %d plugins.\n", GetPluginCount());
+	logprintf(" \t%d Plugins loaded!\n", GetPluginCount());
 }
+
 
 // [OBSOLETE: Using the non search defined method]
 void CPlugins::LoadPluginsSearch(char *szSearchPath)

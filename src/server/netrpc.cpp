@@ -889,6 +889,55 @@ void MenuQuit(RPCParameters *rpcParams)
 	if(pFilters) pFilters->OnPlayerExitedMenu(bytePlayerID);
 }
 
+void DialogResponse(RPCParameters *rpcParams)
+{
+	PCHAR Data = reinterpret_cast<PCHAR>(rpcParams->input);
+	int iBitLength = rpcParams->numberOfBitsOfData;
+	PlayerID sender = rpcParams->sender;
+
+	if (pNetGame->GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE bytePlayerID = pRak->GetIndexFromPlayerID(sender);
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if (!pPlayerPool->GetSlotState(bytePlayerID)) return;
+
+	CPlayer *pPlayer = pPlayerPool->GetAt(bytePlayerID);
+	if (!pPlayer) return;
+
+	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+
+	WORD wDialogID;
+	BYTE byteResponse;
+	WORD wListItem;
+	BYTE byteInputLen;
+	char szInputText[256];
+	memset(szInputText, 0, sizeof(szInputText));
+
+	bsData.Read(wDialogID);
+	bsData.Read(byteResponse);
+	bsData.Read(wListItem);
+	bsData.Read(byteInputLen);
+
+	if (byteInputLen > 128) byteInputLen = 128;
+	if (byteInputLen > 0)
+	{
+		bsData.Read(szInputText, byteInputLen);
+		szInputText[byteInputLen] = '\0';
+	}
+	if (pPlayer->m_iDialogID != (int)wDialogID) return;
+	pPlayer->m_iDialogID = -1;
+
+	ReplaceBadChars(szInputText);
+
+	if (!pNetGame->GetFilterScripts()->OnDialogResponse((cell)bytePlayerID, (cell)wDialogID, (cell)byteResponse, (cell)(short)wListItem, szInputText))
+	{
+		if (pNetGame->GetGameMode())
+		{
+			pNetGame->GetGameMode()->OnDialogResponse((cell)bytePlayerID, (cell)wDialogID, (cell)byteResponse, (cell)(short)wListItem, szInputText);
+		}
+	}
+}
+
 //----------------------------------------------------
 
 void RegisterRPCs(RakServerInterface * pRakServer)
@@ -916,6 +965,7 @@ void RegisterRPCs(RakServerInterface * pRakServer)
 	REGISTER_STATIC_RPC(pRakServer, PickedUpPickup);
 	REGISTER_STATIC_RPC(pRakServer, MenuSelect);
 	REGISTER_STATIC_RPC(pRakServer, MenuQuit);
+	REGISTER_STATIC_RPC(pRakServer, DialogResponse);	// 0.1-build.2
 }
 
 //----------------------------------------------------
@@ -945,6 +995,7 @@ void UnRegisterRPCs(RakServerInterface * pRakServer)
 	UNREGISTER_STATIC_RPC(pRakServer, PickedUpPickup);
 	UNREGISTER_STATIC_RPC(pRakServer, MenuSelect);
 	UNREGISTER_STATIC_RPC(pRakServer, MenuQuit);
+	UNREGISTER_STATIC_RPC(pRakServer, DialogResponse);	// 0.1-build.2, sp1ntas покинул проект теперь это пишет Cymrakk
 }
 
 //----------------------------------------------------

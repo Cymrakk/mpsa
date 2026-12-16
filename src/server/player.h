@@ -187,6 +187,7 @@ public:
 	PLAYER_SPAWN_INFO		m_SpawnInfo;
 	BOOL					m_bHasSpawnInfo;
 	BYTE					m_byteWantedLevel;
+	int						m_iDialogID;
 
 	VEHICLEID				m_VehicleID;
 	DWORD					m_dwColor;
@@ -236,6 +237,7 @@ public:
 		m_fGameTime = 720.0f; // 12 o'clock in minutes	
 		m_fHealth = 0.0f;
 		m_fArmour = 0.0f;
+		m_iDialogID = -1;
 	};
 
 	void UpdatePosition(float x, float y, float z);

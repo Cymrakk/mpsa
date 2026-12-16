@@ -25,6 +25,13 @@
 #include <a_objects>
 #include <a_sampdb>
 
+// DIALOGS!!!!!! URA
+#define DIALOG_STYLE_MSGBOX		0
+#define DIALOG_STYLE_INPUT		1
+#define DIALOG_STYLE_LIST		2
+#define DIALOG_STYLE_PASSWORD	3
+//
+
 // --------------------------------------------------
 // Natives
 // --------------------------------------------------
@@ -102,6 +109,9 @@ native IsValidMenu(Menu:menuid);
 native DisableMenu(Menu:menuid);
 native DisableMenuRow(Menu:menuid, row);
 native Menu:GetPlayerMenu(playerid);
+
+// Dialogs
+native ShowPlayerDialog(playerid, dialogid, style, caption[], info[], button1[], button2[]);
 
 // Text Draw
 native Text:TextDrawCreate(Float:x, Float:y, text[]);
@@ -276,3 +286,4 @@ forward OnPlayerExitedMenu(playerid);
 forward OnPlayerInteriorChange(playerid, newinteriorid, oldinteriorid);
 forward OnPlayerKeyStateChange(playerid, newkeys, oldkeys);
 forward OnPlayerUpdate(playerid); // called for every player network update. don't execute too much code in here. return 0 to prevent replication to other clients.
+forward OnDialogResponse(playerid, dialogid, response, listitem, inputtext[]);

@@ -4,10 +4,17 @@
 #include <windows.h>
 #include <cstdio>
 
-extern std::string CP1251ToUTF8(const char* str);
-
 std::string CDialogInput::GetKeyboardLayoutCode()
 {
+	static HKL s_lastHKL = NULL;
+	static std::string s_cachedCode = "EN";
+
+	HKL currentHKL = GetKeyboardLayout(0);
+	if (currentHKL == s_lastHKL)
+		return s_cachedCode;
+
+	s_lastHKL = currentHKL;
+
 	char szKLID[KL_NAMELENGTH] = { 0 };
 	if (GetKeyboardLayoutNameA(szKLID))
 	{
@@ -21,10 +28,12 @@ std::string CDialogInput::GetKeyboardLayoutCode()
 				if (szInfo[i] >= 'a' && szInfo[i] <= 'z')
 					szInfo[i] -= 32;
 			}
-			return std::string(szInfo);
+			s_cachedCode = szInfo;
+			return s_cachedCode;
 		}
 	}
-	return "EN";
+	s_cachedCode = "EN";
+	return s_cachedCode;
 }
 
 void CDialogInput::CalculateSize(DialogInfo& info)
@@ -32,28 +41,16 @@ void CDialogInput::CalculateSize(DialogInfo& info)
 	ImGuiStyle& style = ImGui::GetStyle();
 	float fontSize = ImGui::GetFontSize();
 
-	std::string cleanTitle = CDialogMsgBox::StripColors(info.sCaption);
-	float maxW = ImGui::CalcTextSize(CP1251ToUTF8(cleanTitle.c_str()).c_str()).x + 24.0f;
+	float maxW = ImGui::CalcTextSize(info.cachedCaption.cleanUtf8.c_str()).x + 24.0f;
 	float maxH = fontSize + 13.0f;
 
-	std::string cleanText = CDialogMsgBox::ReplaceTabs(CDialogMsgBox::StripColors(info.sText));
-	size_t start = 0;
-	while (start <= cleanText.size())
+	for (size_t i = 0; i < info.cachedLines.size(); ++i)
 	{
-		size_t end = cleanText.find('\n', start);
-		std::string line = (end == std::string::npos) ? cleanText.substr(start) : cleanText.substr(start, end - start);
-		if (!line.empty() && line[line.size() - 1] == '\r')
-			line.erase(line.size() - 1);
-
-		float lineW = ImGui::CalcTextSize(CP1251ToUTF8(line.c_str()).c_str()).x;
+		float lineW = ImGui::CalcTextSize(info.cachedLines[i].cleanUtf8.c_str()).x;
 		if (lineW > maxW)
 			maxW = lineW;
 
 		maxH += fontSize + style.ItemSpacing.y + 1.0f;
-
-		if (end == std::string::npos)
-			break;
-		start = end + 1;
 	}
 
 	maxH += fontSize * 2.0f + 42.0f;
@@ -107,7 +104,7 @@ void CDialogInput::Render(DialogInfo& info)
 	drawList->AddLine(ImVec2(headerPos.x, headerPos.y + headerHeight), ImVec2(headerPos.x + sw, headerPos.y + headerHeight), IM_COL32(255, 255, 255, 60), 1.0f);
 
 	ImGui::SetCursorPos(ImVec2(8.0f, 4.0f));
-	CDialogMsgBox::RenderColoredText(info.sCaption);
+	CDialogMsgBox::RenderParsedLine(info.cachedCaption);
 
 	float inputAreaHeight = fontSize + 14.0f;
 	float buttonsAreaHeight = fontSize + 24.0f;
@@ -116,8 +113,12 @@ void CDialogInput::Render(DialogInfo& info)
 
 	ImGui::SetCursorPos(ImVec2(10.0f, headerHeight + 8.0f));
 	ImGui::BeginChild("##InputBodyText", ImVec2(sw - 20.0f, textBodyHeight), false);
-	CDialogMsgBox::RenderColoredText(info.sText);
+	for (size_t i = 0; i < info.cachedLines.size(); ++i)
+	{
+		CDialogMsgBox::RenderParsedLine(info.cachedLines[i]);
+	}
 	ImGui::EndChild();
+
 	float inputY = headerHeight + textBodyHeight + 12.0f;
 	std::string langCode = GetKeyboardLayoutCode();
 	float langBadgeW = ImGui::CalcTextSize(langCode.c_str()).x + 12.0f;
@@ -161,9 +162,9 @@ void CDialogInput::Render(DialogInfo& info)
 
 	float totalBtnW = 0.0f;
 	if (!info.sButton1.empty())
-		totalBtnW += ImGui::CalcTextSize(CP1251ToUTF8(CDialogMsgBox::StripColors(info.sButton1).c_str()).c_str()).x + 24.0f;
+		totalBtnW += ImGui::CalcTextSize(info.cachedBtn1.cleanUtf8.c_str()).x + 24.0f;
 	if (!info.sButton2.empty())
-		totalBtnW += ImGui::CalcTextSize(CP1251ToUTF8(CDialogMsgBox::StripColors(info.sButton2).c_str()).c_str()).x + 24.0f;
+		totalBtnW += ImGui::CalcTextSize(info.cachedBtn2.cleanUtf8.c_str()).x + 24.0f;
 	if (!info.sButton1.empty() && !info.sButton2.empty())
 		totalBtnW += 10.0f;
 
@@ -171,7 +172,7 @@ void CDialogInput::Render(DialogInfo& info)
 
 	if (!info.sButton1.empty())
 	{
-		if (CDialogMsgBox::RenderCustomButton("##in_btn1", info.sButton1))
+		if (CDialogMsgBox::RenderCustomButton("##in_btn1", info.cachedBtn1))
 			CDialogs::Close(1);
 	}
 	if (!info.sButton2.empty())
@@ -179,7 +180,7 @@ void CDialogInput::Render(DialogInfo& info)
 		if (!info.sButton1.empty())
 			ImGui::SameLine(0.0f, 10.0f);
 
-		if (CDialogMsgBox::RenderCustomButton("##in_btn2", info.sButton2))
+		if (CDialogMsgBox::RenderCustomButton("##in_btn2", info.cachedBtn2))
 			CDialogs::Close(0);
 	}
 
@@ -188,3 +189,4 @@ void CDialogInput::Render(DialogInfo& info)
 	ImGui::PopStyleColor(2);
 	ImGui::PopStyleVar(3);
 }
+

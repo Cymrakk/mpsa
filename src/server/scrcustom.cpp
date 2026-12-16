@@ -4193,6 +4193,64 @@ static cell AMX_NATIVE_CALL n_IsPlayerInRangeOfPoint(AMX *amx, const cell *param
 	return 0;
 }
 
+
+// native ShowPlayerDialog(playerid, dialogid, style, caption[], info[], button1[], button2[])
+static cell AMX_NATIVE_CALL n_ShowPlayerDialog(AMX *amx, const cell *params)
+{
+	CHECK_PARAMS(7);
+
+	BYTE bytePlayerID = (BYTE)params[1];
+	CPlayer* pPlayer = pNetGame->GetPlayerPool()->GetAt(bytePlayerID);
+	if (!pPlayer) return 0;
+
+	int iDialogID = (int)params[2];
+	pPlayer->m_iDialogID = iDialogID;
+
+	if (iDialogID < 0)
+	{
+		// «акрытие диалога (стандартное поведение SA-MP при dialogid = -1)
+		RakNet::BitStream bsSend;
+		bsSend.Write((WORD)65535);
+		pNetGame->GetRakServer()->RPC(RPC_ScrShowDialog, &bsSend, HIGH_PRIORITY, RELIABLE, 0,
+			pNetGame->GetRakServer()->GetPlayerIDFromIndex(bytePlayerID), false, false);
+		return 1;
+	}
+
+	BYTE byteStyle = (BYTE)params[3];
+	char *szCaption, *szInfo, *szButton1, *szButton2;
+
+	amx_StrParam(amx, params[4], szCaption);
+	amx_StrParam(amx, params[5], szInfo);
+	amx_StrParam(amx, params[6], szButton1);
+	amx_StrParam(amx, params[7], szButton2);
+
+	if (!szCaption) szCaption = "";
+	if (!szInfo) szInfo = "";
+	if (!szButton1) szButton1 = "";
+	if (!szButton2) szButton2 = "";
+
+	BYTE byteCaptionLen = (BYTE)strlen(szCaption);
+	BYTE byteButton1Len = (BYTE)strlen(szButton1);
+	BYTE byteButton2Len = (BYTE)strlen(szButton2);
+	WORD wInfoLen = (WORD)strlen(szInfo);
+
+	RakNet::BitStream bsSend;
+	bsSend.Write((WORD)iDialogID);
+	bsSend.Write(byteStyle);
+	bsSend.Write(byteCaptionLen);
+	bsSend.Write(szCaption, byteCaptionLen);
+	bsSend.Write(byteButton1Len);
+	bsSend.Write(szButton1, byteButton1Len);
+	bsSend.Write(byteButton2Len);
+	bsSend.Write(szButton2, byteButton2Len);
+	bsSend.Write(wInfoLen);
+	bsSend.Write(szInfo, wInfoLen);
+
+	pNetGame->GetRakServer()->RPC(RPC_ScrShowDialog, &bsSend, HIGH_PRIORITY, RELIABLE, 0,
+		pNetGame->GetRakServer()->GetPlayerIDFromIndex(bytePlayerID), false, false);
+
+	return 1;
+}
 //----------------------------------------------------------------------------------
 
 AMX_NATIVE_INFO custom_Natives[] =
@@ -4442,7 +4500,11 @@ AMX_NATIVE_INFO custom_Natives[] =
 	{ "DisableMenu",			n_DisableMenu },
 	{ "DisableMenuRow",			n_DisableMenuRow },
 	{ "GetPlayerMenu",			n_GetPlayerMenu },
+
+	// Dialogs
+	{ "ShowPlayerDialog",		n_ShowPlayerDialog },
 	
+	// Time
 	{ "SetPlayerTime",			n_SetPlayerTime },
 	{ "TogglePlayerClock",		n_TogglePlayerClock },
 	{ "GetPlayerTime",			n_GetPlayerTime },

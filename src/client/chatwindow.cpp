@@ -12,14 +12,12 @@
 extern CGame *pGame;
 
 //----------------------------------------------------
-// Проверяет, является ли символ шестнадцатеричной цифрой
 bool IsHexChar(char c) {
     return (c >= '0' && c <= '9') || 
            (c >= 'a' && c <= 'f') || 
            (c >= 'A' && c <= 'F');
 }
 
-// Проверяет, начинается ли строка с валидного тега {RRGGBB}
 bool IsColorTag(const char* szStr) {
     if (szStr[0] != '{') return false;
     for (int i = 1; i <= 6; i++) {
@@ -27,8 +25,6 @@ bool IsColorTag(const char* szStr) {
     }
     return szStr[7] == '}';
 }
-
-// Конвертирует {RRGGBB} в D3DCOLOR, сохраняя прозрачность (альфа-канал) исходного цвета
 DWORD ParseColorTag(const char* szStr, DWORD dwBaseColor) {
     char hexBuf[7];
     memcpy(hexBuf, szStr + 1, 6);
@@ -368,8 +364,43 @@ void CChatWindow::PushBack()
 
 //----------------------------------------------------
 
+// Вспомогательная функция: копирует строку, вырезая из нее все валидные теги {RRGGBB}
+void StripColorTags(const char* szSrc, char* szDst, size_t maxLen) {
+    size_t j = 0;
+    for (size_t i = 0; szSrc[i] != '\0' && j < maxLen - 1; ) {
+        if (IsColorTag(&szSrc[i])) {
+            i += 8; // Пропускаем тег
+        } else {
+            szDst[j++] = szSrc[i++];
+        }
+    }
+    szDst[j] = '\0';
+}
+
 void CChatWindow::RenderText(CHAR *sz, RECT rect, DWORD dwColor)
 {
+    // 1. РИСУЕМ ОБВОДКУ ЦЕЛИКОМ (логика из 2-го файла)
+    // Вырезаем теги, чтобы обводка легла единым слоем с идеальными пробелами
+    if (m_iEnabled == CHAT_WINDOW_MODE_FULL) {
+        char szClean[256];
+        StripColorTags(sz, szClean, sizeof(szClean));
+
+        DWORD dwOutlineColor = (dwColor & 0xFF000000); // Сохраняем альфу
+
+        rect.top -= 1;
+        m_pD3DFont->DrawText(m_pChatTextSprite, szClean, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
+        rect.top += 2;
+        m_pD3DFont->DrawText(m_pChatTextSprite, szClean, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
+        rect.top -= 1;
+
+        rect.left -= 1;
+        m_pD3DFont->DrawText(m_pChatTextSprite, szClean, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
+        rect.left += 2;
+        m_pD3DFont->DrawText(m_pChatTextSprite, szClean, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
+        rect.left -= 1;
+    }
+
+    // 2. РИСУЕМ ЦВЕТНОЙ ТЕКСТ ПОВЕРХ ОБВОДКИ
     DWORD dwCurrentColor = dwColor;
     char szSegment[256];
     const char* pCurrent = sz;
@@ -377,14 +408,12 @@ void CChatWindow::RenderText(CHAR *sz, RECT rect, DWORD dwColor)
 
     while (*pCurrent)
     {
-        // Если встретили тег {RRGGBB}, обновляем текущий цвет и пропускаем 8 символов
         if (IsColorTag(pCurrent)) {
             dwCurrentColor = ParseColorTag(pCurrent, dwColor);
             pCurrent += 8;
             continue;
         }
 
-        // Собираем кусок текста до следующего валидного тега или конца строки
         int iLen = 0;
         while (*pCurrent && !IsColorTag(pCurrent) && iLen < 255) {
             szSegment[iLen++] = *pCurrent++;
@@ -392,35 +421,18 @@ void CChatWindow::RenderText(CHAR *sz, RECT rect, DWORD dwColor)
         szSegment[iLen] = '\0';
 
         if (iLen > 0) {
-            // 1. Рисуем чёрную обводку вокруг текущего сегмента
-            if (m_iEnabled == CHAT_WINDOW_MODE_FULL) {
-                DWORD dwOutlineColor = (dwCurrentColor & 0xFF000000);
-
-                rect.top -= 1;
-                m_pD3DFont->DrawText(m_pChatTextSprite, szSegment, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
-                rect.top += 2;
-                m_pD3DFont->DrawText(m_pChatTextSprite, szSegment, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
-                rect.top -= 1;
-
-                rect.left -= 1;
-                m_pD3DFont->DrawText(m_pChatTextSprite, szSegment, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
-                rect.left += 2;
-                m_pD3DFont->DrawText(m_pChatTextSprite, szSegment, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwOutlineColor);
-                rect.left -= 1;
-            }
-
-            // 2. Рисуем сам цветной текст
+            // Рисуем только сам текст (без обводки, она уже нарисована под ним)
             m_pD3DFont->DrawText(m_pChatTextSprite, szSegment, -1, &rect, DT_NOCLIP | DT_SINGLELINE | DT_LEFT, dwCurrentColor);
 
-            // 3. Точный расчёт ширины с оригинальным размером пробела
-            char szCalcBuf[258];
-            sprintf(szCalcBuf, "%s|", szSegment);
+            // Считаем сдвиг через контрольный символ, чтобы не терять пробелы в конце сегмента
+            char szCalcBuf[260];
+            sprintf(szCalcBuf, "|%s|", szSegment); // Палки с ОБЕИХ сторон спасают от обрезки пробелов в начале и конце!
 
             memset(&rectFull, 0, sizeof(RECT));
             memset(&rectPipe, 0, sizeof(RECT));
 
             m_pD3DFont->DrawText(0, szCalcBuf, -1, &rectFull, DT_CALCRECT | DT_SINGLELINE | DT_LEFT, 0xFF000000);
-            m_pD3DFont->DrawText(0, "|", -1, &rectPipe, DT_CALCRECT | DT_SINGLELINE | DT_LEFT, 0xFF000000);
+            m_pD3DFont->DrawText(0, "||", -1, &rectPipe, DT_CALCRECT | DT_SINGLELINE | DT_LEFT, 0xFF000000);
 
             rect.left += (rectFull.right - rectFull.left) - (rectPipe.right - rectPipe.left);
         }

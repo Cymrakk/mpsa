@@ -1,2 +1,5 @@
 Update 13.12.2026
  - Integrated new Pawn Machine (Pawn Community Compiler 3.10.11) and Compiler
+ 
+Update 14.12.2026
+	-- Add server ShowPlayerDialog and OnDialogResponse

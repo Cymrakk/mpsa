@@ -3,9 +3,10 @@
 #include <windows.h>
 #include <string>
 
+#define MPSA_VERSION "0.1-RC"  
 #define MPSA_BASE_DIR       "MPSA\\"
 #define MPSA_SCREENS_DIR    "MPSA\\Screens\\"
-#define MPSA_CONFIG_FILE    "MPSA\\mpsa.ini"
+#define MPSA_CONFIG_FILE    "MPSA\\mpsa.ini"	// in 0.2 add settings file
 
 inline std::string GetGameRootDir()
 {

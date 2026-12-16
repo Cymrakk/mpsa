@@ -76,6 +76,7 @@ public:
 	int OnPlayerInteriorChange(cell playerid, cell newid, cell oldid);
 	int OnPlayerKeyStateChange(cell playerid, cell newkeys, cell oldkeys);
 	int OnPlayerUpdate(cell playerid);
+	int OnDialogResponse(cell playerid, cell dialogid, cell response, cell listitem, char* szInputText);	// 0.1-build.2
 };
 
 //----------------------------------------------------------------------------------

@@ -18,15 +18,15 @@ void CHelpDialog::Draw() {
             1,
             DIALOG_STYLE_MSGBOX,
             "{FFFFFF}Controls and Hotkeys",
-            "{CCCCCC}F1:{FFFFFF}\tShow this help window\n"
-            "{CCCCCC}TAB:{FFFFFF}\tPlayer list (Scoreboard)\n"
-            "{CCCCCC}F4:{FFFFFF}\tChange class on next spawn\n"
-            "{CCCCCC}F5:{FFFFFF}\tNetwork traffic statistics\n"
-            "{CCCCCC}F7:{FFFFFF}\tToggle chat display mode\n"
-            "{CCCCCC}F8:{FFFFFF}\tTake a screenshot\n"
-            "{CCCCCC}F9:{FFFFFF}\tToggle kill feed\n"
-            "{CCCCCC}T / F6:{FFFFFF}\tOpen chat input line\n"
-            "{CCCCCC}G:{FFFFFF}\tEnter vehicle as passenger",
+            "{B9C9BF}F1:\tShow this help window\n"
+            "{B9C9BF}TAB:\tPlayer list (Scoreboard)\n"
+            "{B9C9BF}F4:\tChange class on next spawn\n"
+            "{B9C9BF}F5:\tNetwork traffic statistics\n"
+            "{B9C9BF}F7:\tToggle chat display mode\n"
+            "{B9C9BF}F8:\tTake a screenshot\n"
+            "{B9C9BF}F9:\tToggle kill feed\n"
+            "{B9C9BF}T / F6:\tOpen chat input line\n"
+            "{B9C9BF}G:\tEnter vehicle as passenger",
             "Close"
         );
     }

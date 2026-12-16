@@ -3,13 +3,15 @@
 // SA:MP Multiplayer Modification For GTA:SA
 // Copyright 2004-2005 SA:MP team
 //
-// Version: $Id: netgame.cpp,v 1.60 2006/05/21 11:28:29 kyeman Exp $
-//
 //----------------------------------------------------------
 
+// Cymrakk
+
 #include "../main.h"
+#include "../buildconfig.h"
 #include "../game/util.h"
 #include "../mod.h"
+#include "../gui/hud/dialogs.h"
 
 extern CGame		 *pGame;
 extern CChatWindow   *pChatWindow;
@@ -18,15 +20,16 @@ extern CCmdWindow	 *pCmdWindow;
 INCAR_SYNC_DATA DebugSync;
 BOOL bDebugUpdate=FALSE;
 
-#define NETGAME_VERSION 8866
+#define NETGAME_VERSION 8866	// TEST\DEBUG - 1xx, RELEASE - 2xxx
 
 /*#define PLAYER_WAIT_POS		1133.0504f, -2038.4034f, 69.1000f
 #define CAMERA_POS			1133.0504f, -2038.4034f, 75.0000f
 #define CAMERA_LOOK_POS		384.0000f, -2088.0000f, 25.0000f*/
 
-#define PLAYER_WAIT_POS		19.2f, 479.3f, 5.0f
-#define CAMERA_POS			19.2f, 479.3f, 13.1f
-#define CAMERA_LOOK_POS		-400.0f, 400.0f, 5.0f
+#define PLAYER_WAIT_POS		1133.0504f, -2038.4034f, 69.1000f // new camera position
+#define PLAYER_VEH_EXIT_POS	1093.4000f, -2036.5000f, 82.7106f
+#define CAMERA_POS			1093.0000f, -2036.0000f, 90.0000f
+#define CAMERA_LOOK_POS		384.0000f, -1557.0000f, 20.0000f
 
 int iExceptMessageDisplayed=0;
 
@@ -107,7 +110,7 @@ CNetGame::CNetGame(PCHAR szHostOrIp, int iPort,
 	m_bInstagib = FALSE;
 	m_iCheckLoadedStuff = 0;
 	// 
-	if(pChatWindow) pChatWindow->AddDebugMessage("{FFFFFF}MP:SA {B9C9BF}0.1 {FFFFFF}Stared");
+	if(pChatWindow) pChatWindow->AddDebugMessage("{FFFFFF}MP:SA {B9C9BF}" MPSA_VERSION " {FFFFFF}Started");
 }
 
 //----------------------------------------------------
@@ -171,6 +174,8 @@ void CNetGame::ShutdownForGameModeRestart()
 	ResetMenuPool();
 	ResetTextDrawPool();
 	ResetGangZonePool();
+
+	CDialogs::Hide();	// Hide dialogs on restart
 
 	ResetMapIcons();
 	pGame->ToggleCheckpoints(FALSE);
@@ -310,7 +315,7 @@ void CNetGame::Process()
 		pGame->GetCamera()->LookAtPoint(1406.65f,-795.7716f,82.2771f,2);
 		pGame->DisplayHud(FALSE);
 	}*/
-	else {
+	else {  // new coords
 		if(pGame->FindPlayerPed()->IsInVehicle()) {
 			pGame->FindPlayerPed()->RemoveFromVehicleAndPutAt(PLAYER_WAIT_POS);
 		} else {
@@ -324,7 +329,7 @@ void CNetGame::Process()
 	if( GetGameState() == GAMESTATE_WAIT_CONNECT && 
 		(GetTickCount() - m_dwLastConnectAttempt) > 3000) 
 	{
-		if(pChatWindow) pChatWindow->AddDebugMessage("Connecting to %s:%d...",m_szHostOrIp,m_iPort);
+		if(pChatWindow) pChatWindow->AddDebugMessage("Connecting to %s:%d...",m_szHostOrIp,m_iPort);	// тут можно ип и хост скрыть если что
 		m_pRakClient->Connect(m_szHostOrIp,m_iPort,0,0,10);
 		m_dwLastConnectAttempt = GetTickCount();
 		SetGameState(GAMESTATE_CONNECTING);
@@ -343,7 +348,6 @@ void CNetGame::UpdateNetwork()
 	while((pkt = m_pRakClient->Receive()))
 	{
 		packetIdentifier = GetPacketID(pkt);
-
 		switch(packetIdentifier)
 		{
 		case ID_RSA_PUBLIC_KEY_MISMATCH:

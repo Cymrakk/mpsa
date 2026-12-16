@@ -4,8 +4,8 @@
 // er
 //
 // Free letters:
-// ed, en
-//
+// 
+// TODO: DELETE ALL "MENU" RPC
 // ==========================================================
 
 	// netrpc (client)
@@ -117,6 +117,9 @@
 	#define RPC_ScrClearAnimations			"eq"
 	#define RPC_ScrSetSpecialAction			"ep"
 	#define RPC_ScrEnableStuntBonus			"ec"
+	#define RPC_ScrShowDialog				"ed"	// ShowDialog 0.1-build.2
+													// static cell AMX_NATIVE_CALL n_ShowPlayerDialog(AMX *amx, const cell *params)
+													// in scrcustom.cpp (4198)
 
 	// netrpc (server)
 	#define RPC_ClientJoin					"xx"
@@ -128,6 +131,7 @@
 	#define RPC_PickedUpPickup				"do"
 	#define RPC_MenuSelect					"dx"
 	#define RPC_MenuQuit					"dy"
+	#define RPC_DialogResponse				"en"	// Dialog Response 0.1-build.2 (14.12.2026)
 	
 	// rcon
 	#define RPC_RconConnect					"dp"
@@ -140,4 +144,3 @@
 	#define RPC_ACAuthResponse				"ek"
 	#define RPC_ACAuthEngineLoaded			"el"
 	#define RPC_ACServerProtected			"bd"
-

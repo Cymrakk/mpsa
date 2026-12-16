@@ -169,7 +169,7 @@ CNetGame::CNetGame()
 
 	// Filterscripts are now entirely controlled from here, were all done from Gamemode before
 	m_pFilterScripts = new CFilterScripts();
-	
+	/*
 	if (szBindAddress) {
 		printf( " Started Server on %s:%d, with maxplayers: %d lanmode is %s.\n",
 			szBindAddress, dwPort, dwMaxPlayers, bLanMode?"ON":"OFF" );
@@ -177,7 +177,7 @@ CNetGame::CNetGame()
 		printf( " Started Server on port: %d, with maxplayers: %d lanmode is %s.\n",
 			dwPort, dwMaxPlayers, bLanMode?"ON":"OFF" );
 	}
-
+	*/
 	m_iGameState = GAMESTATE_STOPPED;
 }
 
@@ -212,17 +212,13 @@ CNetGame::~CNetGame()
 
 void CNetGame::LoadAllFilterscripts()
 {
-	logprintf("");
-	logprintf("Filter Scripts");
-	logprintf("---------------");
+	logprintf(" Load filter Scripts...");
+	logprintf(" -------------------------");
 	int iScriptCount = 0;
 	char* szFilterScript = strtok(pConsole->GetStringVariable("filterscripts"), " ");
 	while (szFilterScript)
 	{
-		//char szFilterScriptFile[255];
-		//sprintf(szFilterScriptFile, "filterscripts/%s.amx", szFilterScript);
-		logprintf("  Loading filter script '%s.amx'...", szFilterScript);
-		if (m_pFilterScripts->LoadFilterScript(szFilterScript)) //File))
+		if (m_pFilterScripts->LoadFilterScript(szFilterScript))
 		{
 			iScriptCount++;
 		} else {
@@ -230,8 +226,9 @@ void CNetGame::LoadAllFilterscripts()
 		}
 		szFilterScript = strtok(NULL, " ");
 	}
-	logprintf("  Loaded %d filter scripts.\n", iScriptCount);
+	logprintf(" \t%d Filter Scripts loaded!\n", iScriptCount);
 }
+
 
 //----------------------------------------------------
 // Handles rotation and setting of the current
@@ -398,6 +395,22 @@ void CNetGame::Init(BOOL bFirst = false)
 
 	// Flag we're in a running state.
 	m_iGameState = GAMESTATE_RUNNING;
+
+	if (bFirst)
+	{
+		CHAR *szBindAddress = pConsole->GetStringVariable("bind");
+		DWORD dwPort = pConsole->GetIntVariable("port");
+		DWORD dwMaxPlayers = pConsole->GetIntVariable("maxplayers");
+		BOOL bLanMode = pConsole->GetBoolVariable("lanmode");
+
+		if (szBindAddress && szBindAddress[0] != 0) {
+			logprintf(" Started Server on %s:%d, with maxplayers: %d lanmode is %s.",
+				szBindAddress, dwPort, dwMaxPlayers, bLanMode ? "ON" : "OFF");
+		} else {
+			logprintf(" Started Server on port: %d, with maxplayers: %d lanmode is %s.",
+				dwPort, dwMaxPlayers, bLanMode ? "ON" : "OFF");
+		}
+	}
 }
 
 //----------------------------------------------------

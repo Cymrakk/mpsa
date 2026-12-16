@@ -50,7 +50,7 @@ void CBRLogo::Draw()
 {
 	if (!m_pD3DDevice || !m_pFont || !pGame) return;
 
-	const char* szText = "MP:SA  0.1";
+	const char* szText = "";
 	int iScreenHeight = pGame->GetScreenHeight();
 
 	RECT rectShadow = { 11, iScreenHeight - 29, 400, iScreenHeight - 5 };
