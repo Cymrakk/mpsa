@@ -13,3 +13,11 @@
 [![Download](https://img.shields.io/badge/Download-Latest_Release-blue?style=flat-square)](https://github.com/Cymrakk/mpsa/releases/latest)
 
 MP:SA — Open-source GTA:SA multiplayer platform (client &amp; server) built on SA-MP 0.2X sources.
+
+## How to Build Project
+
+The project is configured to build in **Visual Studio 2008**.  
+For full setup instructions, required SDKs, and build steps, see the **[Build Guide (EN)](docs/guides/BUILD.md)** / **[Build Guide (RU)](docs/guides/BUILD.ru.md)**.
+
+> [!NOTE]
+> All required third-party libraries are already included in the repository; only the **Windows SDK (included with VS 2008)** is required separately.
